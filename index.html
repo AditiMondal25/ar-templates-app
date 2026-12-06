@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Accounts Receivable Email Templates</title>
+  <link rel="stylesheet" href="/src/styles.css">
+</head>
+<body>
+  <!-- Signed-out gate: shown when user is not signed in -->
+  <section id="auth-gate" class="auth-gate">
+    <div class="card auth-card">
+      <h1>Accounts Receivable Email Templates</h1>
+      <p class="sub">Suburban Pest Control · Sign in with your work Google account to continue.</p>
+      <button id="google-signin-btn" type="button" class="btn-primary">Sign in with Google</button>
+      <p id="auth-error" class="error-msg" hidden></p>
+      <div id="emulator-signin-box" class="emulator-box" hidden>
+        <p class="when">Emulator testing sign-in (local dev only):</p>
+        <div class="row">
+          <input id="emu-email" type="email" placeholder="teammate@company.com">
+          <input id="emu-name" type="text" placeholder="Display Name">
+          <button id="emu-signin-btn" type="button">Emulator Sign In</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main authenticated app -->
+  <main id="app-shell" hidden>
+    <header class="top-bar">
+      <div class="top-title">
+        <h1>Accounts Receivable Email Templates</h1>
+        <p class="sub">Suburban Pest Control · Fill in [brackets], pick a client or account #, then copy or open in email.</p>
+      </div>
+      <div class="top-controls">
+        <div class="theme-toggle" role="group" aria-label="Theme">
+          <button type="button" data-theme-opt="auto" class="alt">Auto</button>
+          <button type="button" data-theme-opt="light" class="alt">Light</button>
+          <button type="button" data-theme-opt="dark" class="alt">Dark</button>
+        </div>
+        <div class="user-pill">
+          <span id="user-email-label" class="muted-sm"></span>
+          <button id="signout-btn" type="button" class="alt">Sign out</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Sending as + Search + Tone bar -->
+    <section class="card controls-card">
+      <div class="grid-2">
+        <label class="field">
+          <span>Sending as (Name)</span>
+          <input id="sender-name" type="text" placeholder="Your Name">
+        </label>
+        <label class="field">
+          <span>Title</span>
+          <input id="sender-title" type="text" placeholder="Accounts Receivable">
+        </label>
+      </div>
+      <div class="grid-2 mt-sm">
+        <label class="field">
+          <span>Search templates</span>
+          <input id="template-search" type="search" placeholder="Filter by title, keyword, or section…">
+        </label>
+        <div class="field">
+          <span>Tone</span>
+          <div id="tone-chips" class="chip-row" role="group" aria-label="Tone filter">
+            <button type="button" data-tone="All" class="chip active">All</button>
+            <button type="button" data-tone="Friendly" class="chip">Friendly</button>
+            <button type="button" data-tone="Standard" class="chip">Standard</button>
+            <button type="button" data-tone="Firm" class="chip">Firm</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Client Profiles (shared with the team) -->
+    <section class="card" id="clients-panel">
+      <div class="head">
+        <h2>Client Profiles (Shared)</h2>
+        <div class="row">
+          <div class="seg-toggle" role="group" aria-label="Client scope">
+            <button type="button" id="scope-my" class="alt active">My clients</button>
+            <button type="button" id="scope-all" class="alt">All clients</button>
+          </div>
+          <button type="button" id="new-client-btn">+ New client</button>
+          <button type="button" id="export-clients-btn" class="alt">Export JSON</button>
+          <label class="btn-file alt">Import JSON<input id="import-clients-input" type="file" accept="application/json" hidden></label>
+        </div>
+      </div>
+
+      <div class="client-picker-row">
+        <select id="client-select" aria-label="Select a client">
+          <option value="">— Select a client —</option>
+        </select>
+        <button type="button" id="edit-client-btn" class="alt" disabled>Edit</button>
+        <button type="button" id="clear-client-btn" class="alt" disabled>Clear selection</button>
+      </div>
+
+      <div id="selected-client-summary" class="client-summary" hidden></div>
+      <div id="suggested-templates-box" class="suggested-box" hidden></div>
+
+      <!-- Client Editor Form -->
+      <form id="client-form" class="sub-panel" hidden>
+        <h3 id="client-form-title">New Client</h3>
+        <div class="grid-2">
+          <label class="field"><span>Client / Company Name *</span><input id="cf-name" type="text" required></label>
+          <label class="field"><span>Contact Name</span><input id="cf-contact" type="text"></label>
+          <label class="field"><span>Email</span><input id="cf-email" type="email"></label>
+          <label class="field"><span>CC</span><input id="cf-cc" type="text" placeholder="comma-separated"></label>
+          <label class="field"><span>Street Address</span><input id="cf-street" type="text"></label>
+          <label class="field"><span>City, State ZIP</span><input id="cf-csz" type="text"></label>
+          <label class="field">
+            <span>Account Type</span>
+            <select id="cf-type">
+              <option value="Residential">Residential</option>
+              <option value="Commercial">Commercial</option>
+              <option value="Termite">Termite</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Tone</span>
+            <select id="cf-tone">
+              <option value="Standard">Standard</option>
+              <option value="Friendly">Friendly</option>
+              <option value="Firm">Firm</option>
+            </select>
+          </label>
+          <label class="field"><span>Pays By</span><input id="cf-paysby" type="text" placeholder="Card, Check, Portal, ACH…"></label>
+          <label class="field">
+            <span>Assigned To</span>
+            <select id="cf-assigned"></select>
+          </label>
+        </div>
+        <label class="field mt-sm"><span>Notes</span><textarea id="cf-notes" rows="2"></textarea></label>
+
+        <div class="mt-sm">
+          <div class="head">
+            <span class="field-label">Client Links (https:// only)</span>
+            <button type="button" id="cf-add-link-btn" class="alt">+ Add link</button>
+          </div>
+          <div id="cf-links-list" class="links-editor"></div>
+          <p id="cf-link-err" class="error-msg" hidden></p>
+        </div>
+
+        <div class="row mt-sm">
+          <button type="submit" id="cf-save-btn">Save client</button>
+          <button type="button" id="cf-cancel-btn" class="alt">Cancel</button>
+          <button type="button" id="cf-delete-btn" class="danger" hidden>Delete client</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Personal Links (private to signed-in user) -->
+    <section class="card" id="personal-links-panel">
+      <div class="head">
+        <h2>My Personal Links (Private)</h2>
+        <button type="button" id="toggle-personal-links" class="alt">Manage</button>
+      </div>
+      <div id="personal-links-body" hidden>
+        <p class="when">Only you can see these links. They appear in every template's "Add link" picker after client links.</p>
+        <form id="personal-link-form" class="row">
+          <input id="pl-label" type="text" placeholder="Label (e.g. Payment form)" required>
+          <input id="pl-url" type="url" placeholder="https://…" required>
+          <button type="submit">Add link</button>
+        </form>
+        <p id="pl-err" class="error-msg" hidden></p>
+        <ul id="personal-links-list" class="simple-list"></ul>
+      </div>
+    </section>
+
+    <!-- Excel Sheets (this computer only) -->
+    <section class="card" id="excel-panel">
+      <div class="head">
+        <h2>Excel sheets (this computer only)</h2>
+        <button type="button" id="clear-all-sheets-btn" class="alt danger-text" hidden>Clear all from this computer</button>
+      </div>
+      <p class="when local-notice">Files are read on this computer only and are never uploaded.</p>
+      <div class="excel-upload-row">
+        <label class="field">
+          <span>Sheet type</span>
+          <input id="excel-sheet-type" type="text" list="sheet-type-suggestions" placeholder="e.g. Aging report">
+          <datalist id="sheet-type-suggestions">
+            <option value="Aging report">
+            <option value="Open invoices">
+            <option value="Termite renewals">
+          </datalist>
+        </label>
+        <label class="field">
+          <span>Month</span>
+          <input id="excel-sheet-month" type="text" placeholder="Nov 2026">
+        </label>
+        <label class="field">
+          <span>Pick .xlsx / .xls / .csv</span>
+          <input id="excel-file-input" type="file" accept=".xlsx,.xls,.csv">
+        </label>
+      </div>
+      <p id="excel-status" class="when" hidden></p>
+      <p id="excel-err" class="error-msg" hidden></p>
+
+      <!-- One-time column mapping step -->
+      <div id="excel-mapping-box" class="sub-panel" hidden>
+        <h3>Map columns for <span id="mapping-sheet-type"></span></h3>
+        <p class="when">We couldn't auto-detect every column. Select the matching column from your file (saved locally for this sheet type):</p>
+        <div id="mapping-fields" class="grid-2"></div>
+        <div class="row mt-sm">
+          <button type="button" id="mapping-save-btn">Save mapping &amp; import</button>
+          <button type="button" id="mapping-cancel-btn" class="alt">Cancel</button>
+        </div>
+      </div>
+
+      <ul id="excel-sheets-list" class="simple-list"></ul>
+    </section>
+
+    <!-- Navigation -->
+    <nav id="nav" aria-label="Template navigation"></nav>
+
+    <!-- Templates List -->
+    <div id="list"></div>
+  </main>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

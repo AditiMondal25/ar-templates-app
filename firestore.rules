@@ -1,0 +1,43 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Enforce Google sign-in from the allowed company email domain only.
+    function isAllowedUser() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.matches('^[^@]+@ibsforyou\\.in$');
+    }
+
+    function validHttpsLinks(links) {
+      return links is list && links.size() <= 50;
+    }
+
+    // Shared AR team client profiles
+    match /clients/{clientId} {
+      allow read: if isAllowedUser();
+      allow create, update: if isAllowedUser()
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && (!('links' in request.resource.data) || validHttpsLinks(request.resource.data.links));
+      allow delete: if isAllowedUser();
+    }
+
+    // User profile ("Sending as" & teammate directory for "Assigned to")
+    match /users/{uid} {
+      allow read: if isAllowedUser();
+      allow write: if isAllowedUser() && request.auth.uid == uid;
+
+      // Private personal links per user
+      match /links/{linkId} {
+        allow read: if isAllowedUser() && request.auth.uid == uid;
+        allow create, update: if isAllowedUser()
+          && request.auth.uid == uid
+          && request.resource.data.label is string
+          && request.resource.data.label.size() > 0
+          && request.resource.data.url is string
+          && request.resource.data.url.matches('^https://.+');
+        allow delete: if isAllowedUser() && request.auth.uid == uid;
+      }
+    }
+  }
+}
